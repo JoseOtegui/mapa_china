@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Luna de miel en China y Filipinas</title>
+<meta name="claude:search" content="Mapa interactivo de un viaje de 20 días por China y Filipinas. Permite elegir la fecha de llegada, recorrer cada día en el mapa, ver el tiempo actual, preparar la maleta y consultar restaurantes.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#15110f);--soft:light-dark(#f4efec,#241d1a);--ink:light-dark(#231815,#f6ece7);--mute:light-dark(#6b5a54,#b9a69e);--line:light-dark(#ddd2cc,#43362f);--red:#b3261a;--redtx:light-dark(#b3261a,#ff8f7f);--sea:#0a6f7d;--seatx:light-dark(#0a6f7d,#6fd3df);--gold:#f5c04a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;display:grid;grid-template-columns:264px minmax(0,1fr);min-height:100vh;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}h1,h2{font-family:Georgia,"Songti SC",serif;font-weight:600;line-height:1.08}
+h1{font-size:clamp(30px,4.4vw,48px)}h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:8px}h3{font-size:19px;line-height:1.25}
+.band{padding:clamp(24px,3.5vw,48px) clamp(16px,3.5vw,48px)}
+header{background:var(--red);color:#fff;padding:24px 16px;position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;gap:22px}
+header h1{font-size:27px;line-height:1.12}header p{font-size:14px}
+[hidden]{display:none!important}
+#content{display:flex;flex-direction:column;min-height:100vh}main{flex:1}
+header p{margin-top:6px}
+.dates{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+.dates{margin-top:auto}.dates label{font-size:14px;width:100%}.dates input{width:100%}.dates button{flex:1;padding:8px 4px;font-size:14px}
+button,input,.btn{font:inherit;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer}
+.btn{display:inline-flex;align-items:center;text-decoration:none}
+header input,header button{border-color:#fff8;background:transparent;color:#fff}
+header input{display:block;color-scheme:dark}
+button[aria-pressed=true]{background:var(--sea);color:#fff;border-color:var(--sea)}
+header button[aria-pressed=true]{background:#fff;color:var(--red);border-color:#fff}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+nav{display:flex;flex-direction:column;gap:4px}
+nav a{color:#fff;text-decoration:none;display:flex;align-items:center;gap:12px;min-height:48px;padding:8px 12px;border-radius:8px}
+nav a:hover{background:#ffffff1f}nav a[aria-current]{background:#fff;color:var(--red);font-weight:600}
+nav svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav .s{display:none}
+#warn{background:var(--gold);color:#2b1c00;padding:10px clamp(16px,3.5vw,48px)}#warn:empty{display:none}
+#ruta{display:flex;flex-direction:column;height:100vh;min-height:560px}
+.explore{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr)}
+#map{height:100%;background:#cfe0e3;z-index:0;color:#231815}
+#mapmsg{padding:24px}
+#panel{height:100%;overflow:auto;padding:20px 22px}
+.strip{flex:none;display:flex;gap:6px;overflow-x:auto;padding:12px 16px;background:var(--soft)}
+.strip button{flex:none;min-width:58px;padding:4px 8px;line-height:1.2;text-align:center}
+.strip b{display:block}.strip span{font-size:13px}
+.strip button[data-sea]{border-bottom:4px solid var(--sea)}.strip button:not([data-sea]){border-bottom:4px solid var(--red)}
+.plan{list-style:none;padding:0;margin:14px 0}.plan li{padding:9px 0;border-top:1px solid var(--line)}.plan b{color:var(--redtx)}
+.row{display:flex;flex-wrap:wrap;gap:8px}.mt{margin-top:14px}
+.mute{color:var(--mute);font-size:14px}
+.lead{max-width:68ch;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:14px}
+.card{background:var(--soft);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.big{font:600 44px/1 Georgia,serif}
+.sea{background:var(--sea);color:#fff}
+.sea button:not([aria-pressed=true]){background:transparent;color:#fff;border-color:#fff8}
+.wx{background:#ffffff1c}.wx .mute{color:#e4f6f8}
+.fc{display:grid;grid-template-columns:repeat(5,1fr);font-size:13px;text-align:center;border-top:1px solid #fff5;padding-top:8px}.fc b{display:block;font-size:15px}
+.trip{border-top:1px solid #fff5;padding-top:8px;font-size:14px}
+.range{position:relative;height:30px;background:var(--bg);border-radius:6px}
+.range i{position:absolute;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#4aa3c7,#e8a13a)}
+.range span{position:absolute;top:4px;font-size:14px;font-weight:600}
+.card ul{padding-left:18px}
+.pack{columns:3 280px;column-gap:32px;margin-top:20px}
+.pack section{break-inside:avoid;margin-bottom:20px}
+.check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{min-height:0;width:20px;height:20px;margin:2px 0 0;flex:none;accent-color:var(--sea)}
+.check:has(:checked) span{text-decoration:line-through;color:var(--mute)}
+.zh{font-size:20px}
+.day{border-top:3px solid var(--red);padding:18px 0 26px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:8px 28px}.day[data-sea]{border-color:var(--sea)}
+.day .n{font:600 32px/1 Georgia,serif}
+.legs{list-style:none;padding:0}.legs li{display:grid;grid-template-columns:44px minmax(0,1fr) 170px;gap:4px 14px;padding:0 0 18px;position:relative}
+.legs li:not(:last-child)::before{content:"";position:absolute;left:21px;top:44px;bottom:0;width:2px;background:var(--line)}
+.mode{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--sea);color:#fff}.mode.vuelo,.mode.tren{background:var(--red)}
+.mode svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.cost{text-align:right}.cost b{display:block}
+.legs button{font-size:14px;margin-top:6px}
+.note{background:var(--gold);color:#2b1c00;border-radius:8px;padding:10px 14px}
+.tag{align-self:start;background:var(--red);color:#fff;border-radius:6px;padding:2px 8px;font-size:13px}
+footer{background:var(--soft);font-size:14px}a{color:var(--seatx)}
+.pin{display:grid;place-items:center;border-radius:50%;background:var(--red);color:#fff;font:700 14px/1 "Segoe UI",sans-serif;border:2px solid #fff;box-shadow:0 1px 5px #0007}
+.pin.s{background:var(--sea)}.pin.f{background:var(--gold);color:#2b1c00}.pin.h{background:#3b2f7a}.pin.on{outline:4px solid var(--gold)}
+@media(max-width:1080px){#ruta{height:auto;min-height:0}.explore{grid-template-columns:minmax(0,1fr)}#map{height:56vh;min-height:320px}#panel{height:auto}}
+@media(max-width:760px){
+body{display:block;padding-bottom:calc(64px + env(safe-area-inset-bottom,0px))}
+header{position:static;height:auto;padding:18px 16px;gap:12px}.dates{margin:0}
+#content{min-height:0}
+nav{position:fixed;z-index:1000;left:0;right:0;bottom:0;flex-direction:row;gap:0;background:var(--red);padding:4px 4px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -1px 6px #0005}
+nav a{flex:1;flex-direction:column;justify-content:center;gap:2px;padding:4px 0;min-height:56px;font-size:13px}nav .l{display:none}nav .s{display:block}}
+@media(max-width:900px){.day{grid-template-columns:minmax(0,1fr)}.legs li{grid-template-columns:44px minmax(0,1fr)}.cost{grid-column:2;text-align:left}.cost b{display:inline;margin-right:8px}}
+@media print{body{display:block}header,.sea{color:#000;background:none}header{position:static;height:auto}.explore,.strip,nav,button{display:none}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>Luna de miel en China y Filipinas</h1><p id="summary"></p></div>
+  <nav aria-label="Secciones" id="menu">
+    <a href="#ruta"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2v14M15 6v14"/></svg><span class="l">Mapa y días</span><span class="s">Mapa</span></a>
+    <a href="#transporte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM4 11h16M8 14.5h.01M16 14.5h.01M8 18l-2 3M16 18l2 3"/></svg><span class="l">Transportes</span><span class="s">Moverse</span></a>
+    <a href="#tiempo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19h10a4 4 0 0 0 .6-7.95A6 6 0 0 0 6.2 11.1 4 4 0 0 0 7 19z"/></svg><span class="l">Tiempo en directo</span><span class="s">Tiempo</span></a>
+    <a href="#ropa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 3-6 4 2 4 3-1v11h10V10l3 1 2-4-6-4a4 4 0 0 1-8 0z"/></svg><span class="l">Ropa y maleta</span><span class="s">Ropa</span></a>
+    <a href="#comer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11h18a9 9 0 0 1-18 0zM9 21h6M13 8l6-6M9 8l5-6"/></svg><span class="l">Restaurantes</span><span class="s">Comer</span></a>
+    <a href="#antes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 2 2 3-4M3 13l2 2 3-4M3 20l2 2 3-4M12 6h9M12 13h9M12 20h9"/></svg><span class="l">Antes de salir</span><span class="s">Reservas</span></a>
+  </nav>
+    <div class="dates">
+      <label for="start">Llegada a Pekín<input type="date" id="start" min="2027-10-11" max="2027-11-10"></label>
+      <button data-start="2027-10-11">11 oct</button><button data-start="2027-10-18">18 oct</button><button data-start="2027-10-25">25 oct</button>
+    </div>
+</header>
+<div id="content">
+<div id="warn" role="status"></div>
+<main>
+<section id="ruta" aria-label="Mapa del itinerario">
+  <div class="strip" id="days" role="group" aria-label="Días del viaje"></div>
+  <div class="explore"><div id="map"><p id="mapmsg">Cargando el mapa…</p></div><div id="panel" aria-live="polite"></div></div>
+</section>
+
+<section class="band" id="transporte" hidden>
+  <h2>Cómo moverse cada día</h2>
+  <p class="lead">Tiempos y precios orientativos por persona, salvo que ponga «coche». En las ciudades, el metro cuesta entre 2 y 9 yuanes y se paga con el código de Alipay. El botón copia el destino en chino para DiDi, Amap o el taxista.</p>
+  <div class="row" id="tcities" role="group" aria-label="Filtrar transportes por parada"></div>
+  <div class="mt" id="legs"></div>
+</section>
+
+<section class="band sea" id="tiempo" hidden>
+  <h2>Tiempo en directo</h2>
+  <p class="lead" id="wxstatus">Consultando el tiempo…</p>
+  <div class="grid" id="wx"></div>
+  <p class="mt"><button id="refresh">Actualizar ahora</button></p>
+</section>
+
+<section class="band" id="ropa" hidden>
+  <h2>Qué ropa llevar</h2>
+  <p class="lead" id="ropaLead"></p>
+  <div class="grid" id="outfits"></div>
+  <h2 style="margin-top:40px">La maleta, por persona</h2>
+  <p class="lead">Calculada para lavar ropa dos veces: en Yangshuo y en El Nido. Lo que marquéis se guarda en este navegador. <span id="packCount"></span></p>
+  <div class="pack" id="pack"></div>
+</section>
+
+<section class="band" id="comer" hidden>
+  <h2>Dónde comer</h2>
+  <p class="lead">Contad con unos 35–40 € por persona y día. Enseñad el nombre en chino al taxista o pegadlo en Amap. En Zhangjiajie, «bú là» (不辣) significa «sin picante».</p>
+  <div class="row" id="cities" role="group" aria-label="Filtrar por ciudad"></div>
+  <div class="grid mt" id="food"></div>
+</section>
+
+<section class="band" id="antes" hidden>
+  <h2>Antes de salir</h2>
+  <p class="lead">Las fechas límite se recalculan con vuestra llegada.</p>
+  <div id="todo"></div>
+</section>
+</main>
+<footer class="band">
+  <p>Itinerario, hoteles y restaurantes: vuestro documento «Luna de miel en China y Filipinas» (25 dic 2026), con Chongqing añadido después y un día menos en Pekín. Los precios son previsiones con tarifas de 2026.</p>
+  <p class="mt">Transportes: consultados en diciembre de 2026 en <a href="https://english.beijing.gov.cn/specials/beijinglifeonthesubway/noticeforpassengers/202504/t20250423_4072294.html">el Gobierno de Pekín</a>, <a href="https://travelchinaguide.com/cityguides/xian-metro-line-9.htm">TravelChinaGuide</a>, <a href="https://www.rome2rio.com/s/Zhangjiajie-Hehua-Airport-DYG/Wulingyuan">Rome2Rio</a>, <a href="https://www.travelchinaguide.com/china-trains/xian-chongqing.htm">trenes Xi’an–Chongqing</a>, <a href="https://www.travelchinaguide.com/chongqing-to-zhangjiajie-trains.htm">trenes Chongqing–Zhangjiajie</a>, <a href="https://chinaculturetour.com/yangshuo/transportation-how-to-get-there.htm">China Culture Tour</a>, <a href="https://portcalls.com/cebu-pacific-turboprop-flights-from-naia-all-moving-to-clark-by-march-29/">PortCalls</a> y <a href="https://www.topgear.com.ph/features/tip-sheet/guide-how-to-get-from-manila-to-clark-airport-by-p2p-bus-a4682-20260216">Top Gear Philippines</a>. Los precios con «est.» son estimaciones sin fuente. Comprobad horarios antes de cada trayecto.</p>
+  <p class="mt">Tiempo en directo y clima medio 2017–2026: <a href="https://open-meteo.com/">Open-Meteo</a>. Distinciones Michelin de 2026: <a href="https://rachelgouk.com/michelin-guide-shanghai-2026-starred-restaurants-bib-gourmands/">lista de la guía de Shanghái</a>. Ubicaciones: OpenStreetMap; las marcadas como aproximadas señalan la calle o la zona, no la puerta.</p>
+</footer>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const store={get(k,d){try{return JSON.parse(localStorage.getItem('lm-'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('lm-'+k,JSON.stringify(v))}catch{}}};
+// clima: tramos de 5 días desde el 11 oct → [máx, mín, % días con ≥1 mm]. ERA5 vía Open-Meteo, 2017–2026
+const stops=[
+{id:'pek',n:'Pekín',from:1,to:3,ll:[39.93,116.40],hotel:'Peking Yard, 75 €',next:'Tren de alta velocidad a Xi’an, 4–5 h',mode:'tren',
+ cl:[[19,9,12],[17,6,20],[17,5,8],[16,6,6],[15,5,4],[12,2,16],[12,1,10],[9,0,6],[8,-1,2],[6,-4,4],[6,-4,0]],
+ tip:['Cortavientos para la Gran Muralla: arriba sopla más que en la ciudad','Zapatillas ya usadas: el día 2 y el día 3 se camina mucho']},
+{id:'xian',n:'Xi’an',from:3,to:5,ll:[34.261,108.942],hotel:'Eastern House, 80 €',next:'Tren de alta velocidad a Chongqing, unas 5 h',mode:'tren',
+ cl:[[19,11,40],[19,10,26],[18,9,12],[18,9,28],[18,8,18],[16,6,28],[15,5,14],[12,3,34],[11,2,20],[11,1,10],[9,0,10]],
+ tip:['Pantalón cómodo para la muralla en bicicleta','Hombros y rodillas cubiertos, y un pañuelo, para la Gran Mezquita']},
+{id:'cq',n:'Chongqing',from:5,to:6,ll:[29.560,106.573],hotel:'SSAW Boutique, zona Hongyadong, 60 € previstos',next:'Tren a Zhangjiajie, 2 h – 2 h 50, y coche a Wulingyuan',mode:'tren',
+ cl:[[22,17,60],[22,16,68],[21,16,42],[20,15,46],[21,15,48],[20,14,38],[19,13,44],[17,11,54],[15,10,48],[16,10,24],[15,9,30]],
+ tip:['Calzado con agarre: la ciudad es todo cuestas y escaleras, y suele estar húmeda','Camiseta oscura para el hotpot: salpica y el olor se queda en la ropa']},
+{id:'wuling',n:'Wulingyuan',from:6,to:8,ll:[29.347,110.536],hotel:'Pullman Zhangjiajie, 85 €',next:'Coche a Zhangjiajie ciudad, 40 min',mode:'coche',
+ cl:[[20,15,38],[19,13,58],[19,13,30],[20,13,28],[20,13,34],[18,12,36],[17,11,36],[15,9,48],[15,8,32],[15,7,26],[13,6,30]],
+ tip:['Suela con agarre: la piedra mojada resbala','Mochila cerrada, sin bolsas de plástico a la vista, por los monos']},
+{id:'zjj',n:'Zhangjiajie',from:8,to:10,ll:[29.114,110.478],hotel:'Atour Tianmen Mountain Cableway, 60 €',next:'Tren directo a Guilin, 7 h, y coche a Yangshuo',mode:'tren',
+ cl:[[22,16,34],[20,14,54],[21,14,28],[21,14,26],[22,13,28],[20,12,32],[19,11,40],[17,10,50],[16,9,28],[16,7,28],[14,6,50]],
+ tip:['Una capa más para Tianmen: la cumbre, a unos 1.500 m, puede estar unos 8 °C por debajo de la ciudad','Chubasquero mejor que paraguas en las pasarelas']},
+{id:'yang',n:'Yangshuo',from:10,to:13,ll:[24.778,110.490],hotel:'Yangshuo Mountain Retreat, 90 €',next:'Vuelo de Guilin a Shanghái, unas 2 h 35',mode:'vuelo',
+ cl:[[27,19,30],[26,18,34],[25,16,18],[26,16,26],[25,16,28],[24,15,30],[24,14,22],[22,14,54],[20,12,32],[20,11,24],[18,10,40]],
+ tip:['Sandalias que se puedan mojar para la balsa del Yulong','Gorra y crema solar para la bicicleta entre arrozales']},
+{id:'sha',n:'Shanghái',from:13,to:15,ll:[31.233,121.473],hotel:'Atour People’s Square, 95 €',next:'Vuelo a El Nido con escala en Clark o Cebú',mode:'vuelo',
+ cl:[[24,17,34],[22,16,26],[21,14,18],[21,13,12],[21,13,18],[19,12,32],[19,11,28],[18,10,34],[17,8,28],[16,8,24],[15,7,30]],
+ tip:['Algo más arreglado para el cóctel con vistas y, si vais, Fu 1088']},
+{id:'nido',n:'El Nido',from:15,to:20,ll:[11.180,119.390],sea:1,hotel:'Cadlao Resort, 130 €',next:'Vuelo a Clark y regreso a Madrid',mode:'vuelo',
+ cl:[[30,25,88],[30,25,92],[30,25,88],[30,25,88],[30,25,90],[30,26,82],[30,26,82],[30,26,66],[30,26,64],[30,26,60],[30,26,50]],
+ tip:['Bañador, camiseta de licra y escarpines para rocas y coral','Bolsa estanca para el móvil en la barca','Manga larga fina y repelente al atardecer, por el dengue']}];
+const P={ // a = ubicación aproximada
+hutong:['Lago Shichahai y hutongs',39.936,116.390],prohibida:['Ciudad Prohibida',39.9173,116.3908],jingshan:['Colina de Jingshan',39.9245,116.3904],muralla:['Gran Muralla, Mutianyu',40.4345,116.5606],pekoeste:['Estación Pekín Oeste',39.8937,116.3151],
+campana:['Torre de la Campana',34.2610,108.9423],terracota:['Guerreros de Terracota',34.3841,109.2785,1],puertasur:['Muralla de Xi’an, puerta Sur',34.2531,108.9423],mezquita:['Gran Mezquita y Barrio Musulmán',34.2634,108.9365],
+hongya:['Hongyadong',29.5653,106.5771],jiefang:['Jiefangbei',29.5601,106.5734],liziba:['Tren que atraviesa el edificio, Liziba',29.5557,106.5339],shibati:['Shibati, los 18 tramos de escaleras',29.5538,106.5696],sendero:['Sendero Shancheng',29.5553,106.5621],cablecq:['Teleférico del Yangtsé',29.5580,106.5844],cqeste:['Estación Chongqing Este',29.4873,106.6688],h8:['Hotel en la zona de Hongyadong',29.5640,106.5765,1,'h'],
+aeroz:['Aeropuerto de Zhangjiajie',29.1030,110.4416],bailong:['Ascensor Bailong',29.3519,110.4626],yuan:['Yuanjiajie, montañas Aleluya',29.353,110.444,1],tianzi:['Montaña Tianzi',29.3846,110.4908],latigo:['Arroyo del Látigo Dorado',29.3339,110.4389],huang:['Mirador de Huangshizhai',29.3328,110.4262],telef:['Teleférico de Tianmen',29.1141,110.4783],tianmen:['Montaña Tianmen',29.0499,110.4789],
+guilin:['Estación de Guilin',25.2643,110.2772],xingping:['Xingping y río Li',24.9191,110.5215],xiang:['Colina Xianggong',24.9258,110.4790],yulong:['Río Yulong',24.7837,110.4226],west:['Calle Oeste de Yangshuo',24.7782,110.4906],
+yuyuan:['Jardín Yuyuan',31.2289,121.4880],bund:['El Bund',31.2353,121.4876],wukang:['Calle Wukang',31.2063,121.4337],fuxing:['Parque Fuxing',31.2187,121.4646],tianzifang:['Tianzifang',31.2103,121.4641],torre:['Torre de Shanghái',31.2356,121.5013],
+aeron:['Aeropuerto de El Nido',11.2015,119.4174],cabanas:['Playa de Las Cabañas',11.1457,119.3958],laguna:['Laguna Grande',11.1547,119.3209],shimizu:['Isla Shimizu',11.1390,119.3184],seven:['Playa Seven Commandos',11.1737,119.3794],nacpan:['Playa de Nacpan',11.3221,119.4284],
+h1:['Hotel Peking Yard',39.937,116.410,1,'h'],h2:['Hotel Eastern House',34.2572,108.9372,0,'h'],h3:['Hotel Pullman',29.3470,110.5363,0,'h'],h4:['Hotel Atour Tianmen',29.1155,110.4775,1,'h'],h5:['Yangshuo Mountain Retreat',24.7447,110.4751,0,'h'],h6:['Hotel Atour People’s Square',31.2330,121.4745,1,'h'],h7:['Cadlao Resort',11.187,119.394,1,'h']};
+const days=[
+['pek','Llegada',['hutong','h1'],[['Al llegar','Traslado al hotel en metro o DiDi, 1 h–1 h 30. Sin siesta larga.'],['Tarde','Hutongs, lago Shichahai y torres del Tambor y la Campana.'],['Noche','Pato laqueado en Siji Minfu. Coged número pronto.']]],
+
+['pek','Gran Muralla',['muralla','h1'],[['Mañana','Salida a las 7:30 a Mutianyu, unas 2 h. Telesilla y bajada en tobogán: 140 yuanes (20 €) más la entrada.'],['Mediodía','2–3 h por la muralla. Llevad agua y comida.'],['Noche','Da Dong o unos fideos zhajiangmian.']]],
+['pek','Ciudad Prohibida y tren',['prohibida','jingshan','pekoeste','campana'],[['Mañana','Ciudad Prohibida desde las 8:30, 3 h de sur a norte, y los tejados desde la colina de Jingshan. Cierra los lunes.'],['Mediodía','Maletas y comida rápida: salid hacia la estación antes de las 13:15.'],['Tarde','Tren desde Pekín Oeste. El G323 salía a las 15:00 y llegaba a las 19:12; hasta 618 yuanes (87 €).'],['Noche','Torre de la Campana iluminada. Dormís en Xi’an.']],'xian'],
+['xian','Guerreros de Terracota',['terracota','puertasur','h2'],[['Mañana','Entrada a las 8:30. Empezad por la fosa 1 y reservad 3 h.'],['Tarde','Muralla en tándem desde la puerta Sur: 14 km, unas 2 h, hasta el atardecer.'],['Noche','Banquete de empanadillas en De Fa Chang.']]],
+['cq','Barrio Musulmán y tren a Chongqing',['mezquita','jiefang','hongya','h8'],[['Mañana','Barrio Musulmán: roujiamo, brochetas de cordero y pastel de caqui. Gran Mezquita.'],['Tarde','Tren hacia las 13:00–13:30, unas 5 h, 422–565 yuanes (59–79 €).'],['Noche','Hongyadong iluminado, con sus once plantas colgadas del acantilado, y hotpot. Id directos: las luces se apagan sobre las 23:00.']]],
+['cq','Chongqing, la ciudad vertical',['shibati','sendero','liziba','cablecq','cqeste'],[['Mañana','Escaleras de Shibati y sendero Shancheng, el Chongqing antiguo. Fideos xiaomian para desayunar.'],['Mediodía','Liziba, donde el monorraíl atraviesa un edificio de viviendas.'],['Tarde','Teleférico sobre el Yangtsé, maletas y tren hacia las 17:00–18:00: 2 h – 2 h 50, unos 200–240 yuanes (28–34 €).'],['Noche','Coche a Wulingyuan, unos 45 min. A dormir pronto.'],['Si queréis dos noches','Quitad el día 8 y retrasad un día el tren: se gana una tarde y otra noche aquí.']],'wuling'],
+['wuling','El día de Avatar',['bailong','yuan','tianzi','h3'],[['Mañana','Puerta Este a las 7:00, ascensor Bailong (326 m) y circuito de Yuanjiajie, unas 2 h.'],['Tarde','Miradores de Tianzi y bajada en teleférico.'],['Noche','Sanxiaguo, el guiso local.'],['Si hay niebla','Cambiad este día por el siguiente: el pase vale 4 días seguidos.']]],
+['zjj','El parque desde abajo',['latigo','huang','h4'],[['Mañana','Arroyo del Látigo Dorado: 7,5 km llanos, 2–3 h. Guardad la comida, hay monos.'],['Mediodía','Mirador de Huangshizhai, 1 h 30–2 h.'],['Tarde','Maletas y traslado a la ciudad, unos 40 min.'],['Si os falta un día','Este es el que se puede quitar.']]],
+['zjj','Montaña Tianmen',['telef','tianmen','h4'],[['Mañana','Teleférico, unos 28 min. Entrada de 288 yuanes (40 €); las rutas A y B se agotan.'],['Mediodía','Pasarelas de cristal y cumbre, 1 h–1 h 30.'],['Tarde','Puerta del Cielo: 999 escalones o escaleras mecánicas.'],['Noche','Cena temprana: mañana se madruga.']]],
+['yang','En tren a Guilin',['guilin','h5'],[['Mañana','Tren D3967, 7:12–14:27, 344,5 yuanes (48 €). Es el único directo.'],['Tarde','Coche o autobús a Yangshuo, 1 h 30.'],['Noche','Cena en el hotel, junto al río Yulong.']]],
+['yang','Río Li',['xingping','xiang','west'],[['Mañana','Balsa a motor desde Xingping, el paisaje del billete de 20 yuanes.'],['Mediodía','Comida en el pueblo viejo de Xingping.'],['Tarde','Colina Xianggong, media hora de subida, al atardecer.'],['Noche','Pescado a la cerveza en Yangshuo.']]],
+['yang','Día lento',['yulong','h5'],[['Mañana','Balsa de bambú para dos por el Yulong, 1 h–1 h 30.'],['Tarde','Bicicleta entre arrozales y masaje.'],['Noche','Cena con vistas. Capricho posible: Sugar House, unos 255 €.']]],
+['sha','Llegada a Shanghái',['yuyuan','bund','h6'],[['Mañana','Al aeropuerto de Guilin, 1 h 30, y vuelo de 2 h 30.'],['Tarde','Casco antiguo y jardín Yuyuan.'],['Noche','Xiaolongbao en Wu You Xian, el Bund y cruce a Pudong.']]],
+['sha','Despedida de China',['wukang','fuxing','tianzifang','torre'],[['Mañana','Concesión Francesa a pie: Wukang, Fuxing y Tianzifang.'],['Mediodía','Panceta estofada en Lan Xin.'],['Tarde','Mirador de la torre de Shanghái, una hora antes del atardecer.'],['Noche','Cóctel con vistas al río.']]],
+['nido','Traslado a la playa',['aeron','h7'],[['Todo el día','Shanghái–El Nido con escala en Clark. Ya no hay vuelos a El Nido desde Manila: mirad las opciones en Transportes.']]],
+['nido','Descanso',['cabanas','h7'],[['Mañana','Desayuno sin reloj, piscina y playa.'],['Tarde','Triciclo a Las Cabañas para el atardecer.'],['Noche','Cena en Happiness Beach Bar.']]],
+['nido','Lagunas, ruta A',['laguna','shimizu','seven'],[['9:00–16:00','Barca compartida desde unos 25 €. Aparte, 600 pesos de tasas (9 €) y 300–400 por el kayak doble.'],['Noche','Pizza en la arena en Bella Vita.'],['Si llueve','Moved la ruta al primer día despejado.']]],
+['nido','Nacpan',['nacpan','h7'],[['Mañana','45 min en furgoneta o moto con conductor. 4 km de arena; con oleaje, no os alejéis.'],['Tarde','Comida en un chiringuito y regreso sin prisa.']]],
+['nido','Día libre',['h7'],[['Con buen mar','Ruta C, playas escondidas y esnórquel. Se cancela a menudo por viento.'],['Con lluvia','Masaje para dos y café en el pueblo.'],['Noche','Última copa en República Sunset Bar.']]],
+['nido','Regreso',['aeron'],[['Mañana','Vuelo a Clark, no a Manila. Lo más cómodo es volar a Madrid desde allí, con escala en Dubái o Doha.'],['Si salís de Manila','Dejad al menos 8 h entre aterrizar en Clark y despegar.'],['Al día siguiente','Llegada a Madrid.']]]];
+// trayectos por día: [modo, de → a, cómo, tiempo, precio, destino en chino]
+const legs=[
+[['tren','Aeropuerto Capital (PEK) → hotel','Airport Express hasta Beixinqiao y línea 5, una parada, hasta Zhangzizhonglu. Si llegáis a Daxing (PKX): Airport Express a Caoqiao, línea 10 a Songjiazhuang y línea 5.','1 h – 1 h 30','25 ¥ + metro','张自忠路地铁站'],['pie','Hotel → hutongs y lago Shichahai','Paseo por Nanluoguxiang. Si estáis cansados, DiDi.','25–30 min','Gratis','什刹海'],['metro','Shichahai → Siji Minfu','Línea 8 hasta Jinyu Hutong y 10 min a pie.','25 min','3 ¥ est.','四季民福烤鸭店 故宫店']],
+
+[['metro','Hotel → Dongzhimen','Línea 5 a Yonghegong y línea 2 a Dongzhimen.','20 min','3 ¥ est.','东直门地铁站'],['bus','Dongzhimen → Mutianyu','Autobús turístico Mubus, con salidas anunciadas a las 8:00 y 10:00 desde la salida B1; reservad. Opción barata: 916 exprés a Huairou y autobús H, unas 3 h y 12–16 ¥.','1 h 30 – 2 h','Según operador','慕田峪长城'],['cable','Subida y bajada de la muralla','Telesilla hasta la torre 6 y tobogán de bajada.','10–15 min','140 ¥'],['coche','Dongzhimen → Da Dong','DiDi, o vuelta al hotel en metro.','20 min','20–30 ¥ coche, est.','大董烤鸭店 金宝汇店']],
+[['metro','Hotel → Ciudad Prohibida','Línea 5 a Dongdan y línea 1 a Tiananmen Este. Dejad las maletas en recepción y llevad el pasaporte: hay controles y colas.','30 min + control','3–4 ¥ est.','天安门东地铁站'],['pie','Ciudad Prohibida → Jingshan','Se sale por la puerta norte y Jingshan está enfrente.','5 min','Gratis','景山公园'],['coche','Jingshan → hotel','DiDi a por las maletas. Pedidlo unas calles más allá: en la puerta no paran.','15 min','15–25 ¥ coche, est.','张自忠路地铁站'],['metro','Hotel → Pekín Oeste','Línea 5 a Ciqikou y línea 7 directa a la estación. Con maletas, DiDi: salid antes de las 13:15.','50 min','5 ¥ est.','北京西站'],['tren','Pekín Oeste → Xi’an Norte','Tren G323, 15:00–19:12 en 2026. El billete es el pasaporte.','4 h 12','hasta 618 ¥ (87 €)'],['metro','Xi’an Norte → hotel','Línea 2 a Zhonglou, la Torre de la Campana, y 15 min a pie o un DiDi corto.','45–50 min','4 ¥','西安东舍酒店']],
+[['metro','Zhonglou → Huaqingchi','Línea 6 a Fangzhicheng y línea 9 hasta Huaqingchi, salida C.','1 h 10','7 ¥ est.','华清池地铁站'],['bus','Huaqingchi → Guerreros de Terracota','Autobús 613 o 602. Un DiDi directo desde el hotel tarda cerca de 1 h.','15 min','2–5 ¥','秦始皇帝陵博物院 兵马俑'],['metro','Guerreros → muralla, puerta Sur','El mismo camino de vuelta hasta Zhonglou y una parada más en la línea 2, hasta Yongningmen.','1 h 45','7–12 ¥','永宁门'],['bici','Vuelta a la muralla','Tándem de alquiler arriba, junto a la puerta Sur.','2 h, 14 km','En taquilla'],['pie','Puerta Sur → De Fa Chang','Todo recto hacia el norte, o una parada de metro.','15 min','Gratis','德发长 钟鼓楼广场']],
+[['pie','Hotel → Barrio Musulmán','Paseo por el centro, pasando por la Torre de la Campana.','15–20 min','Gratis','回民街'],['metro','Hotel → Xi’an Norte','Línea 2 directa desde Zhonglou. Estad en la estación 45 min antes.','45 min','4 ¥ est.','西安北站'],['tren','Xi’an Norte → Chongqing','Trenes G entre las 7:38 y las 17:36. Elegid uno que llegue a Chongqing Norte: queda más cerca del centro que la Oeste o la Este.','5–6 h','422–565 ¥ (59–79 €)','重庆北站'],['coche','Chongqing Norte → hotel','DiDi. En metro, línea 10 hacia el centro; comprobad el transbordo en Amap.','30–40 min','35–50 ¥ coche, est.','洪崖洞'],['pie','Hotel → Hongyadong → hotpot','La mejor vista es desde el puente Qiansimen. Las calles tienen varios niveles: seguid las indicaciones, no solo el mapa.','10–15 min','Gratis','千厮门大桥']],
+[['pie','Hotel → Shibati → sendero Shancheng','Cruzando Jiefangbei. Son escaleras; mejor bajar que subir.','20 + 15 min','Gratis','十八梯'],['metro','Centro → Liziba','Línea 2 desde Linjiangmen, junto a Jiefangbei. Bajad y mirad desde la plataforma de la calle.','15 min','2–3 ¥ est.','李子坝地铁站'],['metro','Liziba → teleférico del Yangtsé','Línea 2 a Jiaochangkou y línea 1 a Xiaoshizi.','30 min','3 ¥ est.','长江索道'],['cable','Teleférico del Yangtsé','Ida y vuelta. Reservad hora: la cola puede pasar de 1 h.','5 min + cola','20–30 ¥ est.','长江索道'],['coche','Hotel → Chongqing Este','DiDi con las maletas; salid 1 h 45 antes del tren. En metro, línea 6 desde Xiaoshizi.','40–50 min','50–70 ¥ coche, est.','重庆东站'],['tren','Chongqing Este → Zhangjiajie Oeste','Entre 15 y 30 trenes al día. El más tardío que encontré sale a las 19:35 y llega a las 22:16.','2 h – 2 h 50','190–240 ¥ (27–34 €)','张家界西站'],['coche','Zhangjiajie Oeste → Pullman, en Wulingyuan','Taxi, o coche pedido al hotel: a esa hora ya no contéis con autobuses.','45 min','120–160 ¥ coche, est.','张家界京武铂尔曼酒店']],
+[['coche','Hotel → puerta Este del parque','DiDi corto, para entrar a las 7:00.','5–10 min','10–15 ¥ coche, est.','武陵源 吴家峪门票站'],['bus','Puerta Este → ascensor Bailong','Autobús interno del parque, incluido en la entrada.','30–40 min','Incluido'],['cable','Ascensor Bailong','Subida a Yuanjiajie. Abre a las 7:30 de marzo a noviembre.','2 min + cola','65 ¥','百龙天梯'],['bus','Yuanjiajie → Tianzi','Autobús interno por la parte alta.','40–60 min','Incluido'],['cable','Tianzi → abajo → hotel','Teleférico, autobús interno a la puerta Este y DiDi.','1 h','72 ¥','天子山索道']],
+[['bus','Puerta Este → Shuirao Simen','Autobús interno. Ahí empieza el arroyo del Látigo Dorado.','30 min','Incluido','水绕四门'],['pie','Arroyo del Látigo Dorado','Siempre llano, hasta la zona de la puerta del Parque Forestal.','2–3 h, 7,5 km','Gratis'],['cable','Subida a Huangshizhai','Autobús interno hasta el teleférico, o a pie por escaleras.','10 min + cola','65 ¥ por trayecto','黄石寨索道'],['coche','Parque Forestal → Wulingyuan → Zhangjiajie ciudad','Salís por otra puerta y las maletas siguen en el Pullman. Preguntad la víspera si os las envían al Atour; si no, DiDi a recogerlas y otro a la ciudad. Autobús Wulingyuan–Zhangjiajie: 45 min, 20–40 ¥.','40 min + 40 min','100–130 ¥ coche, 2.º tramo','张家界 天门山索道站']],
+[['pie','Hotel → teleférico de Tianmen','La estación está en la ciudad, junto al hotel.','5 min','Gratis','天门山索道站'],['cable','Ciudad → cumbre → Puerta del Cielo → ciudad','La entrada fija el orden de teleférico, escaleras mecánicas y autobús según la ruta, A o B. Comprobad cuál os toca.','28 min el teleférico','288 ¥ todo'],['coche','Centro → cena → hotel','DiDi o a pie.','5–10 min','10–15 ¥ coche, est.']],
+[['coche','Hotel → estación Zhangjiajie Oeste','DiDi reservado la víspera para las 6:00. No es la estación del centro.','15–20 min','unos 40 ¥ coche','张家界西站'],['tren','Zhangjiajie Oeste → Guilin','Tren D3967, 7:12–14:27, el único directo. Llevad comida.','7 h 15','344,5 ¥ (48 €)'],['coche','Estación de Guilin → hotel en Yangshuo','Mejor un coche pedido por el hotel, que está fuera del pueblo. En autobús, 27–50 ¥ hasta Yangshuo y luego taxi.','1 h 30','200–300 ¥ coche, est.','阳朔胜地酒店 遇龙河']],
+[['bus','Yangshuo → Xingping','DiDi del hotel a la estación de autobuses y autobús a Xingping.','15 + 40 min','10 ¥ + DiDi','兴坪古镇'],['barco','Balsa por el río Li','Se compra en el muelle de Xingping, con pasaporte.','1 h – 1 h 30','En taquilla','兴坪码头'],['coche','Xingping → colina Xianggong → Yangshuo','Contratad un coche de ida y vuelta: al anochecer no hay autobús. Alternativa: ferri de 5 ¥ y lanzadera local de 20–30 ¥, pero preguntad la última vuelta.','40–60 min por tramo','unos 300 ¥ coche','相公山'],['coche','Calle Oeste → hotel','DiDi o taxi después de cenar.','15–20 min','25–40 ¥ coche, est.','阳朔胜地酒店 遇龙河']],
+[['bici','Hotel → embarcadero del Yulong','Que recepción os indique el muelle y reserve: hay varios y se agotan.','10–20 min','Según alquiler','遇龙河竹筏码头'],['barco','Balsa de bambú','Baja por el río: pedid que os recojan al final.','1 h – 1 h 30','160 ¥ por balsa o más'],['bici','Arrozales del Yulong','Bicicleta por el camino del río, casi llano.','A vuestro ritmo','Según alquiler']],
+[['coche','Hotel → aeropuerto de Guilin','Coche del hotel. Autobús desde la estación de Yangshuo: 1 h 30, 50–60 ¥; hay salidas desde las 7:00.','1 h 30','unos 200 ¥ coche','桂林两江国际机场'],['vuelo','Guilin → Shanghái','Elegid Hongqiao (SHA) si podéis: queda mucho más cerca que Pudong (PVG).','2 h 35','Incluido en el presupuesto'],['metro','Aeropuerto → hotel','Desde Hongqiao T2, línea 2 directa a People’s Square. Desde Pudong, también línea 2, algo más de 1 h.','30–40 min','4–7 ¥','人民广场'],['metro','Hotel → jardín Yuyuan','Línea 2 a Nanjing Este y línea 10 a Yuyuan.','20 min','3 ¥','豫园'],['metro','Yuyuan → Wu You Xian → Bund','Línea 10 a Shaanxi Sur, y de vuelta por la 10 a Nanjing Este más 8 min a pie.','20 min por tramo','3 ¥','屋有鲜 茂名南路'],['barco','Bund → Pudong','Ferri público a Dongchang Road. Una fuente da el cierre a las 18:15: de noche, contad con la línea 2, de Nanjing Este a Lujiazui.','10 min','2 ¥','东昌路渡口']],
+[['metro','Hotel → calle Wukang','Línea 1 a Shaanxi Sur y línea 10 a Jiaotong University.','30 min','4 ¥ est.','武康大楼'],['metro','Wukang → parque Fuxing','Línea 10 a Shaanxi Sur y 10–15 min a pie.','25 min','3 ¥','复兴公园'],['pie','Fuxing → Tianzifang','Paseo por Ruijin y Sinan Road.','15–20 min','Gratis','田子坊'],['coche','Tianzifang → Lan Xin','DiDi corto, o 25 min a pie.','10 min','15 ¥ coche, est.','兰心餐厅 进贤路'],['metro','Lan Xin → torre de Shanghái','Línea 10 desde Shaanxi Sur a Nanjing Este y línea 2 a Lujiazui.','30 min','4 ¥ est.','上海中心大厦'],['metro','Lujiazui → hotel','Línea 2 directa a People’s Square.','15 min','3 ¥','人民广场']],
+[['metro','Hotel → aeropuerto de Pudong','Línea 2 directa, o hasta Longyang Road y Maglev, 8 min. Si salís de madrugada, DiDi. Confirmad el aeropuerto en el billete.','1 h 10 – 1 h 30','7 ¥ en metro','上海浦东国际机场'],['vuelo','Opción recomendada: Shanghái → Clark, con escala','No hay directo; buscad una escala, por ejemplo en Hong Kong, que llegue a Clark con 3 h de margen. Allí se cambia de vuelo sin ir por carretera.','Casi todo el día','Mirad tarifa'],['vuelo','Clark → El Nido','Vuelos de Cebgo. Los últimos listados salen sobre las 18:20–19:10. Si no enlaza, dormid junto al aeropuerto de Clark y volad por la mañana.','1 h 15 – 1 h 35','desde unos 5.900 ₱ (86 €)'],['bus','Alternativa: por Manila','Vuelo directo a Manila y autobús P2P desde la terminal 3 a Clark. Muy justo para el mismo día.','2 h 30 – 3 h 30','450 ₱ (7 €)'],['vuelo','Alternativa: por Cebú','China Eastern vuela directo a Cebú tres noches por semana, y hay vuelos Cebú–El Nido. Depende del día de la semana.','4 h 45 + 1 h 50','Mirad tarifa'],['coche','Aeropuerto de El Nido → hotel','Triciclo privado o furgoneta compartida. Preguntad si el Cadlao os recoge.','15–20 min','unos 680 ₱ el triciclo; 150–250 ₱ por plaza']],
+[['coche','Hotel → Las Cabañas','Triciclo. Pactad el precio antes de subir y la hora de vuelta.','20–25 min','A convenir'],['coche','Las Cabañas → Happiness Beach Bar','Triciclo de vuelta al pueblo.','15–20 min','A convenir']],
+[['coche','Hotel → playa del pueblo','Triciclo o a pie. Muchas excursiones recogen en el hotel: preguntadlo al reservar.','10 min','50–150 ₱'],['barco','Ruta A','Barca compartida. Se embarca con el agua por la rodilla: sandalias y bolsa estanca.','9:00–16:00','desde 25 € + tasas'],['coche','Pueblo → Bella Vita, en Corong Corong','Triciclo.','10 min','50–150 ₱']],
+[['bus','El Nido → Nacpan, ida y vuelta','Lanzadera compartida. En triciclo privado, más de 1.700 ₱ ida y vuelta. Evitad la moto si no conducís habitualmente: el seguro puede no cubrirla.','45 min por trayecto','desde unos 40 $ (37 €)']],
+[['barco','Ruta C, con buen mar','Barca compartida desde la playa del pueblo, como el día 17.','9:00–16:00','Según operador'],['coche','Hotel → República Sunset Bar','Triciclo hasta Corong Corong y unos minutos de cuesta.','15 min','50–150 ₱']],
+[['coche','Hotel → aeropuerto de El Nido','Triciclo o traslado del hotel. Estad allí 2 h antes.','15–20 min','unos 680 ₱'],['vuelo','El Nido → Clark','Coged un vuelo de mañana, por si el tiempo lo retrasa.','1 h 15 – 1 h 35','desde unos 5.900 ₱ (86 €)'],['vuelo','Opción recomendada: Clark → Madrid','Con escala en Dubái (Emirates) o Doha (Qatar). Hay noticias de ambas rutas desde Clark, pero confirmad días y tarifa.','18–22 h est.','Comparad con Manila'],['bus','Alternativa: Clark → Manila','Autobús P2P a la terminal 3 y vuelo a Madrid. Dejad al menos 8 h entre ambos vuelos.','2 h 30 – 3 h 30','450 ₱ (7 €)']]];
+const tnote={3:'Mañana con el tiempo justo. Si no llegáis al tren de las 15:00, coged uno posterior: hay varios al día.',6:'Día completo: comprad el tren con antelación y no lo dejéis para el último, por si hay retrasos.',8:'Es el día con más lío de maletas. Si salís del parque por la misma puerta Este, las recogéis de paso, pero hay que desandar el arroyo.',15:'Cambio respecto al documento: desde el 29 de marzo de 2026 los vuelos a El Nido salen de Clark, a 2 h 30 – 3 h 30 por carretera de Manila. Reservad este día antes que ningún otro.',20:'Lo mismo a la vuelta: se aterriza en Clark. Antes de comprar Manila–Madrid, comparad con salir directamente de Clark.'};
+const mi={pie:'M13 4h.01M10 21l2-6-3-3 1-5 3 1 3 3M12 15l3 6M10 7l-3 4',metro:'M6 3h12a2 2 0 0 1 2 2v10a3 3 0 0 1-3 3H7a3 3 0 0 1-3-3V5a2 2 0 0 1 2-2zM4 11h16M8 18l-2 3M16 18l2 3',tren:'M4 17h16M4 21h16M5 14c0-6 4-10 12-10v10zM9 10h8',bus:'M4 5h16v12H4zM4 11h16M7 17v3M17 17v3M8 14h.01M16 14h.01',coche:'M3 16v-4l3-6h12l3 6v4zM3 12h18M6 16v3M18 16v3',vuelo:'M21 4c-1-1-3 0-4 1l-3 3-9-2-1 1 7 4-3 3-3-.500-1 1 4 2 2 4 1-1-.500-3 3-3 4 7 1-1-2-9 3-3c1-1 2-3 1-4z',barco:'M3 15h18l-3 5H6zM12 15V4l6 8h-6',bici:'M6 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM18 13a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM6 17l4-8h5l3 8M10 9l4 8M8 9h3',cable:'M3 5l18-3M12 3.500V9M6 9h12v10H6zM6 14h12'};
+const mn={pie:'A pie',metro:'Metro',tren:'Tren',bus:'Autobús',coche:'Coche o triciclo',vuelo:'Vuelo',barco:'Barco',bici:'Bicicleta',cable:'Teleférico'};
+const food=[
+['pek','Siji Minfu','四季民福','Pato laqueado','Primera noche. Suele haber cola: coged número pronto.','Dengshikou, junto a la Ciudad Prohibida',39.9170,116.4026],
+['pek','Da Dong','大董','Pato en versión moderna','Cena más arreglada. Reservad.','Sucursal de Jinbaohui',39.9142,116.4180,1],
+['xian','Zui Chang’an','醉长安','Pollo calabaza y cocina de Shaanxi','Cena junto a la Torre de la Campana.','竹笆市7号 (Zhubashi, 7)',34.2589,108.9387,1],
+['xian','De Fa Chang','德发长','Banquete de empanadillas','Comida o cena tradicional.','Plaza de las torres de la Campana y el Tambor',34.2618,108.9405,1],
+['xian','Aihua','爱骅裤带面馆','Fideos anchos «cinturón»','Comida rápida y barata. También aparece escrito 爱华.','Buscad la sucursal más cercana en Amap'],
+['cq','Peijie Hotpot','珮姐老火锅','Hotpot de Chongqing','Primera noche. Suele haber cola. Pedid «yuānyang guō» (鸳鸯锅), la olla partida con caldo suave.','Sucursal de Hongyadong; confirmadla en Amap',29.5650,106.5768,1],
+['cq','Huashi Wanza Mian','花市豌杂面','Fideos con guisantes y carne picada','Desayuno o comida rápida. «Wēi là» (微辣) es poco picante.','Buscad la sucursal del centro en Amap'],
+['wuling','Lao Stove Sanxiaguo','三下锅','Sanxiaguo, guiso tujia picante','Cena tras el parque. El texto en chino es el nombre del plato.','Wulingyuan; confirmad el local en el mapa'],
+['yang','Lindajie (hermana Lin)','林大姐','Pescado a la cerveza','Cena en el centro. No la confundáis con Liu Jie, otra casa conocida del mismo plato.','Centro de Yangshuo',24.7782,110.4906,1],
+['sha','Fu 1088','福一零八八','Cocina shanghainesa clásica','Capricho opcional en una villa antigua. Preguntad el consumo mínimo.','375 Zhenning Road',31.2200,121.4325,1,'1 estrella Michelin 2026'],
+['sha','Lan Xin','兰心餐厅','Panceta estofada en salsa dulce','Comida en la Concesión Francesa.','Jinxian Road',31.2233,121.4543,1,'Bib Gourmand 2026'],
+['sha','Wu You Xian','屋有鲜','Xiaolongbao de cangrejo','Tentempié, unos 100 yuanes por persona. Suele haber cola.','茂名南路7号 (Maoming South Road, 7)',31.2239,121.4560,0,'1 estrella Michelin 2026'],
+['nido','Bella Vita','','Pizza en la arena','Atardecer en Corong Corong.','Corong Corong',11.1656,119.3968],
+['nido','Happiness Beach Bar','','Cocina mediterránea y falafel','Cena informal frente al mar.','El Nido pueblo',11.1800,119.3890,1],
+['nido','República Sunset Bar','','Cócteles y tapas','Copa al atardecer. Es pequeño, id pronto.','Corong Corong',11.1576,119.3979]];
+
+const S=Object.fromEntries(stops.map(s=>[s.id,s]));
+const parse=v=>{const[a,b,c]=v.split('-').map(Number);return new Date(a,b-1,c)};
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const add=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const f=(d,o)=>d.toLocaleDateString('es-ES',o),fs=d=>f(d,{day:'numeric',month:'short'}),fl=d=>f(d,{weekday:'long',day:'numeric',month:'long'});
+let start=store.get('start','2027-10-18');if(!/^\d{4}-\d\d-\d\d$/.test(start)||start<'2027-10-11'||start>'2027-11-10')start='2027-10-18';
+let day=0,city='all',tcity='pek',wx=store.get('wx',null),map,layer;
+const dateOf=n=>add(parse(start),n-1);
+
+// clima previsto de cada parada: pronóstico real si ya cubre toda la estancia, si no la media histórica
+function trip(s){
+  const ds=[];for(let n=s.from;n<=s.to;n++)ds.push(dateOf(n));
+  const w=wx?.d?.[s.id]?.daily;
+  if(w){const ix=ds.map(d=>w.time.indexOf(iso(d)));if(ix.every(i=>i>=0&&w.temperature_2m_max[i]!=null))
+    return{mx:Math.round(Math.max(...ix.map(i=>w.temperature_2m_max[i]))),mn:Math.round(Math.min(...ix.map(i=>w.temperature_2m_min[i]))),wet:Math.round(ix.reduce((a,i)=>a+(w.precipitation_probability_max[i]||0),0)/ix.length),real:1}}
+  const c=ds.map(d=>s.cl[Math.max(0,Math.min(10,Math.floor(Math.round((d-new Date(d.getFullYear(),9,11))/864e5)/5)))]);
+  const av=i=>Math.round(c.reduce((a,x)=>a+x[i],0)/c.length);
+  return{mx:av(0),mn:av(1),wet:av(2)}}
+function outfit(s){const t=trip(s),o=[];
+  if(t.mx>=28)o.push('Lino o algodón muy ligero y pantalón corto');
+  else if(t.mx>=23)o.push('Camiseta y pantalón fino, con una sobrecamisa para la noche');
+  else if(t.mx>=17)o.push('Camiseta o camisa de manga larga y pantalón largo');
+  else o.push('Manga larga, jersey y pantalón largo');
+  if(t.mn<=3)o.push('Plumífero ligero, gorro y guantes finos a primera hora');
+  else if(t.mn<=9)o.push('Chaqueta de abrigo ligera o plumífero para mañanas y noches');
+  else if(t.mn<=16)o.push('Polar o jersey fino para la noche');
+  if(t.wet>=22)o.push('Chubasquero a mano');
+  return[t,o.concat(s.tip)]}
+
+function head(){
+  const a=parse(start),b=dateOf(20);
+  $('start').value=start;document.querySelectorAll('[data-start]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.start===start));
+  $('summary').textContent=`Salida de Madrid el ${fl(add(a,-1))}. 20 días, hasta el ${fl(b)} de ${b.getFullYear()}.`;
+  const w=[];if(dateOf(3).getDay()===1)w.push('El día 3 cae en lunes y la Ciudad Prohibida cierra: visitadla el día 2 y buscad otra fecha de llegada si no queréis renunciar a la Muralla.');
+  if(start<'2027-10-16')w.push('Con esta fecha viajáis antes de la segunda quincena de octubre y El Nido cae en un mes más lluvioso.');
+  $('warn').textContent=w.join(' ')}
+function strip(){$('days').innerHTML=`<button data-day="0" aria-pressed="${day===0}"><b>Ruta</b><span>completa</span></button>`+days.map((d,i)=>`<button data-day="${i+1}" ${S[d[0]].sea?'data-sea':''} aria-pressed="${day===i+1}" aria-label="Día ${i+1}, ${d[1]}"><b>${i+1}</b><span>${fs(dateOf(i+1))}</span></button>`).join('')}
+function panel(){
+  if(!day){$('panel').innerHTML=`<h2>La ruta completa</h2><p class="mute">Tocad una parada para empezar por su primer día.</p><ul class="plan">${stops.map((s,i)=>`<li><button data-day="${s.from===1?1:s.from+(s.id==='nido'?0:1)}" style="float:right">Ver</button><b>${i+1}. ${s.n}</b><br>${fs(dateOf(s.from))} – ${fs(dateOf(s.to))} · ${s.to-s.from} noches<br><span class="mute">${s.next}</span></li>`).join('')}</ul>`;return}
+  const[d,t,pl,ls,bed]=days[day-1],s=S[d],w=trip(s); // bed: dónde se duerme si no es donde se pasa el día
+  $('panel').innerHTML=`<p class="mute">Día ${day} · ${fl(dateOf(day))}</p><h2>${t}</h2><p>${s.n} · ${w.mn}–${w.mx} °C <span class="mute">(${w.real?'pronóstico':'media histórica'})</span></p>
+  <ul class="plan">${ls.map(l=>`<li><b>${l[0]}:</b> ${l[1]}</li>`).join('')}${day<20?`<li><b>Hotel${bed?' en '+S[bed].n:''}:</b> ${S[bed||d].hotel}</li>`:''}</ul>
+  <div class="row">${pl.map(k=>`<button data-place="${k}">${P[k][0]}</button>`).join('')}</div>
+  <div class="row mt"><button data-go="${day}">Cómo moverse este día</button></div><div class="row mt"><button data-day="${day-1}">Anterior</button>${day<20?`<button data-day="${day+1}">Siguiente</button>`:''}</div>`;
+  $('panel').scrollTop=0}
+
+const icon=(txt,c,z=30)=>L.divIcon({className:'',html:`<div class="pin ${c}" style="width:${z}px;height:${z}px">${txt}</div>`,iconSize:[z,z],iconAnchor:[z/2,z/2]});
+const marks={};
+const G=(q)=>`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q)}`;
+function curve(a,b){const m=[(a[0]+b[0])/2+(b[1]-a[1])*.12,(a[1]+b[1])/2-(b[0]-a[0])*.12],r=[];for(let i=0;i<=24;i++){const t=i/24,u=1-t;r.push([u*u*a[0]+2*u*t*m[0]+t*t*b[0],u*u*a[1]+2*u*t*m[1]+t*t*b[1]])}return r}
+// una sección a la vez; el mapa se redibuja al volver si cambió mientras estaba oculto
+let dirty=false;
+function view(){
+  const ids=['ruta','transporte','tiempo','ropa','comer','antes'],h=location.hash.slice(1),v=ids.includes(h)?h:'ruta';
+  ids.forEach(i=>$(i).hidden=i!==v);
+  $('menu').querySelectorAll('a').forEach(a=>a.hash==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  scrollTo(0,0);
+  if(v==='ruta'&&map){map.invalidateSize();if(dirty)draw()}}
+addEventListener('hashchange',view);
+function draw(fit=true){
+  if(!map)return;if($('ruta').hidden){dirty=true;return}dirty=false;layer.clearLayers();for(const k in marks)delete marks[k];
+  stops.forEach((s,i)=>{const n=stops[i+1];if(n)L.polyline(curve(s.ll,n.ll),{color:n.sea?'#0a6f7d':'#b3261a',weight:3,dashArray:s.mode==='vuelo'?'3 8':null}).bindTooltip(s.next,{sticky:true}).addTo(layer);
+    if(!day&&s.id!=='zjj')L.marker(s.ll,{icon:icon(s.id==='wuling'?'4·5':i+1,s.sea?'s':'',34),title:s.n,zIndexOffset:900}).bindTooltip(s.id==='wuling'?'Zhangjiajie':s.n,{permanent:true,direction:['cq','xian'].includes(s.id)?'left':'right',offset:['cq','xian'].includes(s.id)?[-18,0]:[18,0]}).on('click',()=>go(s.from===1||s.sea?s.from:s.from+1)).addTo(layer)});
+  if(!day){if(fit)map.fitBounds(stops.map(s=>s.ll),{padding:[45,45]});return}
+  const[d,,pl]=days[day-1];const pts=[];let c=0;
+  pl.forEach(k=>{const p=P[k],h=p[4]==='h',ll=[p[1],p[2]];pts.push(ll);if(!h)c++;
+    marks[k]=L.marker(ll,{icon:icon(h?'H':c,h?'h':S[d].sea?'s':''),title:p[0]}).bindPopup(`<b>${p[0]}</b>${p[3]?'<br>Ubicación aproximada':''}<br><a target="_blank" rel="noopener" href="${G(p[1]+','+p[2])}">Abrir en Google Maps</a>`).addTo(layer)});
+  food.forEach((r,i)=>{if(r[6]&&(r[0]===d||(day===5&&r[0]==='xian')))marks['f'+i]=L.marker([r[6],r[7]],{icon:icon('R','f',26),title:r[1]}).bindPopup(`<b>${r[1]} ${r[2]}</b><br>${r[3]}${r[8]?'<br>Ubicación aproximada':''}`).addTo(layer)});
+  if(fit)map.fitBounds(pts,{padding:[50,50],maxZoom:14,animate:false})}
+function go(n){day=n;strip();panel();draw();const b=$('days').querySelector('[aria-pressed=true]');$('days').scrollTo({left:b.offsetLeft-$('days').clientWidth/2,behavior:'auto'})}
+
+const code=c=>c===0?'Despejado':c<=2?'Poco nuboso':c===3?'Nublado':c<=48?'Niebla':c<=57?'Llovizna':c<=67?'Lluvia':c<=77?'Nieve':c<=82?'Chubascos':c<=86?'Chubascos de nieve':'Tormenta';
+const num=x=>Number.isFinite(+x)&&x!=null?Math.round(+x):'–';
+function weather(){
+  $('wx').innerHTML=stops.map(s=>{const w=wx?.d?.[s.id],t=trip(s),c=w?.current;
+    const hour=new Date().toLocaleTimeString('es-ES',{timeZone:s.sea?'Asia/Manila':'Asia/Shanghai',hour:'2-digit',minute:'2-digit'});
+    return`<article class="card wx"><h3>${s.n}</h3><p class="mute">Hora local ${hour}</p>${c?`<p><span class="big">${num(c.temperature_2m)}°</span> ${code(+c.weather_code)}</p><p class="mute">Sensación ${num(c.apparent_temperature)}° · humedad ${num(c.relative_humidity_2m)} % · viento ${num(c.wind_speed_10m)} km/h</p>
+    <div class="fc">${[1,2,3,4,5].map(i=>`<div>${f(parse(w.daily.time[i]),{weekday:'short'})}<b>${num(w.daily.temperature_2m_max[i])}°</b>${num(w.daily.temperature_2m_min[i])}°<br>${num(w.daily.precipitation_probability_max[i])} %</div>`).join('')}</div>`:'<p>Sin datos en directo ahora mismo.</p>'}
+    <p class="trip"><b>Del ${fs(dateOf(s.from))} al ${fs(dateOf(s.to))}:</b> ${t.mn}–${t.mx} °C, ${t.real?'probabilidad media de lluvia':'días con lluvia'} ${t.wet} %${s.sea&&!t.real?'. Suelen ser chubascos; el modelo cuenta también lloviznas débiles':''}</p></article>`}).join('')}
+async function load(){
+  $('wxstatus').textContent='Consultando el tiempo…';
+  const u=`https://api.open-meteo.com/v1/forecast?latitude=${stops.map(s=>s.ll[0])}&longitude=${stops.map(s=>s.ll[1])}&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&forecast_days=16&timezone=auto`;
+  let ok=true;
+  try{const r=await fetch(u,{signal:AbortSignal.timeout(15000)});if(!r.ok)throw 0;const j=await r.json();wx={t:Date.now(),d:Object.fromEntries(stops.map((s,i)=>[s.id,{current:j[i].current,daily:j[i].daily}]))};store.set('wx',wx)}catch{ok=false}
+  const at=wx?new Date(wx.t).toLocaleString('es-ES',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';
+  $('wxstatus').textContent=(ok?`Actualizado el ${at}; se renueva cada 10 minutos.`:wx?`Sin conexión con el servicio. Últimos datos: ${at}.`:'No se ha podido conectar. Abajo tenéis el clima medio de vuestras fechas.')+' El porcentaje de cada día es la probabilidad de lluvia. Cuando falten unos 16 días para una parada, su media histórica se sustituye por el pronóstico.';
+  weather();clothes();panel()}
+
+function clothes(){
+  const all=stops.map(s=>[s,...outfit(s)]),cold=all.reduce((a,x)=>x[1].mn<a[1].mn?x:a),hot=all.reduce((a,x)=>x[1].mx>a[1].mx?x:a);
+  $('ropaLead').textContent=`Del ${fs(dateOf(1))} al ${fs(dateOf(20))} pasaréis de mínimas de ${cold[1].mn} °C en ${cold[0].n} a máximas de ${hot[1].mx} °C en ${hot[0].n}. Id por capas: la ropa de abrigo solo hace falta en la primera mitad.`;
+  $('outfits').innerHTML=all.map(([s,t,o])=>{const x=v=>(v+6)/42*100;return`<article class="card"><h3>${s.n}</h3><p class="mute">${fs(dateOf(s.from))} – ${fs(dateOf(s.to))} · ${t.real?'pronóstico':'media histórica'}</p><div class="range"><i style="left:${x(t.mn)}%;width:${x(t.mx)-x(t.mn)}%"></i><span style="right:${101-x(t.mn)}%">${t.mn}°</span><span style="left:${x(t.mx)+1}%">${t.mx}°</span></div><ul>${o.map(i=>`<li>${i}</li>`).join('')}</ul></article>`}).join('');
+  const m=cold[1].mn,groups=[['Ropa',['6 camisetas transpirables','2 camisas o tops de manga larga','1 camisa de lino o vestido ligero','2 pantalones largos cómodos','2 pantalones cortos o falda','8 mudas de ropa interior','6 pares de calcetines','1 conjunto arreglado para las cenas','Pijama']],
+  ['Abrigo y lluvia',['1 polar o jersey fino',m<=9?'1 plumífero ligero que se comprima':'1 chaqueta ligera','1 chubasquero cortavientos',...(m<=3?['Gorro y guantes finos','1 camiseta térmica']:[]),'Pañuelo o braga de cuello']],
+  ['Calzado',['Zapatillas de caminar con buen agarre','Calzado cómodo para ciudad y cenas','Sandalias que se puedan mojar','Escarpines para rocas y coral']],
+  ['Playa',['2 bañadores','Camiseta de licra con protección solar','Gorra o sombrero','Gafas de sol','Bolsa estanca','Gafas de esnórquel, si preferís las vuestras']],
+  ['Salud',['Crema solar SPF 50 respetuosa con el coral','Repelente de mosquitos','Botiquín y medicación habitual','Pañuelos y gel de manos: faltan en muchos baños']],
+  ['Documentos y técnica',['Pasaporte con 6 meses de validez al terminar','Billete de salida de Filipinas impreso','Seguro médico','Adaptador de enchufe','Batería externa en el equipaje de mano, con la certificación china 3C','eSIM con itinerancia, activada antes de aterrizar','Pesos en efectivo para El Nido']]];
+  checks($('pack'),groups,'pack');count()}
+function checks(el,groups,key){const done=store.get(key,{});el.innerHTML=groups.map(([g,l])=>`<section>${g?`<h3>${g}</h3>`:''}${l.map(i=>`<label class="check"><input type="checkbox" data-list="${key}" data-item="${i}" ${done[i]?'checked':''}><span>${i}</span></label>`).join('')}</section>`).join('')}
+function count(){const a=[...$('pack').querySelectorAll('input')];$('packCount').textContent=`${a.filter(x=>x.checked).length} de ${a.length} listos.`}
+function todo(){
+  const b=n=>`antes del ${f(add(parse(start),-n),{day:'numeric',month:'long'})}`,done=store.get('todo',{});
+  const l=[['vuelos','Abril–junio de 2027','Vuelos Madrid–Pekín y Manila–Madrid; comparad el multidestino con dos billetes de ida'],['playa','Abril–junio de 2027','Hoteles de El Nido y Yangshuo, con cancelación gratuita'],['resto','Julio–agosto de 2027','Resto de hoteles y vuelos Guilin–Shanghái y Shanghái–El Nido'],['pagos','Un mes antes, '+b(30),'Consulta de vacunación, seguro con repatriación, y Alipay y WeChat Pay con la tarjeta vinculada'],['trenes','Dos semanas antes de cada trayecto',`Trenes a Xi’an (${fs(dateOf(3))}), Chongqing (${fs(dateOf(5))}), Zhangjiajie (${fs(dateOf(6))}) y Guilin (${fs(dateOf(10))})`],['entradas','Una semana antes, '+b(7),'Ciudad Prohibida, Guerreros de Terracota y Tianmen, con el pasaporte'],['tarjetas','Tres días antes de cada entrada',`Tarjeta de llegada china (${fs(dateOf(1))}) y eTravel de Filipinas (${fs(dateOf(15))}), ambas gratuitas`],['visado','Antes de comprar los vuelos','Confirmad en Exteriores que sigue la entrada sin visado a China (30 días)']];
+  $('todo').innerHTML=l.map(([k,w,t])=>`<label class="check"><input type="checkbox" data-list="todo" data-item="${k}" ${done[k]?'checked':''}><span><b>${w}:</b> ${t}</span></label>`).join('')}
+function eat(){
+  const ids=[...new Set(food.map(r=>r[0]))];
+  $('cities').innerHTML=[['all','Todas'],...ids.map(i=>[i,S[i].n])].map(([i,n])=>`<button data-city="${i}" aria-pressed="${city===i}">${n}</button>`).join('');
+  $('food').innerHTML=food.map((r,i)=>[r,i]).filter(([r])=>city==='all'||r[0]===city).map(([r,i])=>`<article class="card"><p class="mute">${S[r[0]].n}</p><h3>${r[1]}</h3>${r[2]?`<p class="zh" lang="zh">${r[2]}</p>`:''}${r[9]?`<span class="tag">${r[9]}</span>`:''}<p><b>${r[3]}</b></p><p>${r[4]}</p><p class="mute">${r[5]}</p><div class="row" style="margin-top:auto">${r[6]?`<button data-food="${i}">Ver en el mapa</button>`:''}${r[2]?`<button data-copy="${r[2]}">Copiar nombre</button><a class="btn" target="_blank" rel="noopener" href="https://uri.amap.com/search?keyword=${encodeURIComponent(r[2])}&city=${encodeURIComponent({pek:'北京',xian:'西安',cq:'重庆',wuling:'张家界',yang:'桂林',sha:'上海'}[r[0]])}">Amap</a>`:`<a class="btn" target="_blank" rel="noopener" href="${G(r[1]+' El Nido Palawan')}">Google Maps</a>`}</div></article>`).join('')}
+
+function moves(){
+  $('tcities').innerHTML=[['all','Todo el viaje'],...stops.map(s=>[s.id,s.n])].map(([i,n])=>`<button data-tcity="${i}" aria-pressed="${tcity===i}">${n}</button>`).join('');
+  $('legs').innerHTML=days.map((d,i)=>[d,i]).filter(([d,i])=>tcity==='all'||(i+1>=S[tcity].from&&i+1<=S[tcity].to)).map(([d,i])=>`<article class="day" id="t${i+1}" ${S[d[0]].sea?'data-sea':''}><div><p class="n">Día ${i+1}</p><p>${fl(dateOf(i+1))}</p><p class="mute">${d[1]}</p><button data-day="${i+1}" data-map="1" class="mt">Ver en el mapa</button></div><div>${tnote[i+1]?`<p class="note" style="margin-bottom:16px">${tnote[i+1]}</p>`:''}<ul class="legs">${legs[i].map(l=>`<li><span class="mode ${l[0]}" title="${mn[l[0]]}"><svg viewBox="0 0 24 24" role="img" aria-label="${mn[l[0]]}"><path d="${mi[l[0]]}"/></svg></span><div><h3>${l[1]}</h3><p>${l[2]}</p>${l[5]?`<button data-copy="${l[5]}"><span lang="zh">${l[5]}</span> · copiar</button>`:''}</div><p class="cost"><b>${l[3]}</b><span class="mute">${l[4]}</span></p></li>`).join('')}</ul></div></article>`).join('')}
+function all(){moves();head();strip();panel();draw();weather();clothes();todo()}
+function setStart(v){if(!v||v<'2027-10-11'||v>'2027-11-10'){$('warn').textContent='Elegid una llegada entre el 11 de octubre y el 10 de noviembre de 2027.';return}start=v;store.set('start',v);all()}
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.start)setStart(d.start);
+  else if(d.go){tcity=days[d.go-1][0];moves();history.pushState(null,'','#transporte');view();$('t'+d.go).scrollIntoView()}
+  else if(d.tcity){tcity=d.tcity;moves()}
+  else if(d.map){history.pushState(null,'','#ruta');view();go(+d.day)}
+  else if(d.day!==undefined)go(+d.day);
+  else if(d.place){marks[d.place]?.openPopup();map?.setView([P[d.place][1],P[d.place][2]],14)}
+  else if(d.city){city=d.city;eat()}
+  else if(d.food){const r=food[d.food];history.pushState(null,'','#ruta');view();go({pek:1,xian:4,cq:6,wuling:7,yang:11,sha:13,nido:16}[r[0]]);if(map){map.stop();map.setView([r[6],r[7]],15);marks['f'+d.food]?.openPopup()}}
+  else if(d.copy)(navigator.clipboard?.writeText(d.copy)??Promise.reject()).then(()=>b.textContent='Copiado',()=>b.textContent='No se pudo copiar');
+  else if(b.id==='refresh')load()});
+$('start').addEventListener('change',e=>setStart(e.target.value));
+document.addEventListener('change',e=>{const d=e.target.dataset;if(!d.list)return;const s=store.get(d.list,{});s[d.item]=e.target.checked;store.set(d.list,s);if(d.list==='pack')count()});
+
+view();all();eat();load();setInterval(load,6e5);
+const css=document.createElement('link');css.rel='stylesheet';css.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';css.onerror=()=>noMap();
+const js=document.createElement('script');js.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';js.integrity='sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';js.crossOrigin='';js.onerror=()=>noMap();
+function noMap(){$('mapmsg').textContent='No se ha podido cargar el mapa; necesita internet. El itinerario, la ropa y los restaurantes funcionan igual.'}
+css.onload=()=>document.head.append(js);
+js.onload=()=>{$('mapmsg').remove();map=L.map('map',{scrollWheelZoom:false}).setView([25,113],4);
+  // el callejero de Esri no tiene datos de China por encima del zoom 13: se amplía esa imagen; en Filipinas sí hay detalle
+  const street='https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}',by='Mapa © Esri y colaboradores';
+  const std=L.layerGroup([L.tileLayer(street,{maxZoom:18,maxNativeZoom:13,attribution:by}),L.tileLayer(street,{minZoom:14,maxZoom:18,zIndex:2,bounds:[[4,116],[20,127]],attribution:by})]).addTo(map);
+  const sat=L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:18,attribution:'Imágenes © Esri y colaboradores'});
+  L.control.layers({'Mapa':std,'Satélite':sat},null,{collapsed:false}).addTo(map);L.control.scale({imperial:false}).addTo(map);
+  map.on('click',()=>map.scrollWheelZoom.enable());map.on('mouseout',()=>map.scrollWheelZoom.disable());
+  layer=L.layerGroup().addTo(map);draw();new ResizeObserver(()=>map.invalidateSize()).observe($('map'))};
+document.head.append(css);
+}
+</script>
+</body>
+</html>
